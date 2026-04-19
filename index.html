@@ -1,0 +1,492 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><meta property="og:type" content="website"/>
+<meta property="og:title" content="Notion Code Preview"/>
+<meta property="og:description" content="Built with Notion Code Previewer"/>
+<meta property="og:image" content="https://s507841-bit.github.io/notion-preview-119a38e8/og-image.png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:image" content="https://s507841-bit.github.io/notion-preview-119a38e8/og-image.png"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2032%2032'%3E%3Crect%20width%3D'32'%20height%3D'32'%20rx%3D'6'%20fill%3D'%25236366f1'%2F%3E%3Ctext%20x%3D'16'%20y%3D'22'%20text-anchor%3D'middle'%20font-size%3D'18'%20fill%3D'white'%20font-family%3D'sans-serif'%3EN%3C%2Ftext%3E%3C%2Fsvg%3E"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+* { box-sizing: border-box; }
+
+body {
+	margin: 0;
+	min-height: 100vh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: radial-gradient(circle at 30% 20%, #1e293b 0%, #0f172a 70%);
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	color: #e2e8f0;
+	padding: 2rem 1rem;
+}
+
+.app {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1.25rem;
+	background: rgba(30, 41, 59, 0.6);
+	backdrop-filter: blur(20px);
+	border: 1px solid rgba(148, 163, 184, 0.15);
+	border-radius: 1.5rem;
+	padding: 2rem 2rem 1.75rem;
+	box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+	max-width: 360px;
+	width: 100%;
+}
+
+.title {
+	margin: 0;
+	font-size: 1rem;
+	font-weight: 500;
+	color: #94a3b8;
+	letter-spacing: 0.15em;
+}
+
+.timer {
+	font-size: 3.25rem;
+	font-weight: 200;
+	color: #fef3c7;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.05em;
+	line-height: 1;
+	text-shadow: 0 0 30px rgba(251, 191, 36, 0.3);
+}
+
+.canvas-wrap {
+	transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.canvas-wrap.flipping {
+	transform: rotate(180deg);
+}
+
+.canvas-wrap.done {
+	animation: glow 1.2s ease-in-out 3;
+}
+
+@keyframes glow {
+	0%, 100% { filter: drop-shadow(0 0 0 rgba(251, 191, 36, 0)); }
+	50% { filter: drop-shadow(0 0 25px rgba(251, 191, 36, 0.8)); }
+}
+
+#canvas {
+	display: block;
+}
+
+.controls {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	width: 100%;
+	align-items: center;
+}
+
+.input-row {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.step {
+	width: 2rem;
+	height: 2rem;
+	border: 1px solid rgba(148, 163, 184, 0.3);
+	border-radius: 50%;
+	background: rgba(15, 23, 42, 0.5);
+	color: #e2e8f0;
+	font-size: 1.1rem;
+	cursor: pointer;
+	transition: all 0.2s;
+}
+
+.step:hover {
+	background: rgba(251, 191, 36, 0.15);
+	border-color: #fbbf24;
+	color: #fbbf24;
+}
+
+#minutes {
+	width: 70px;
+	padding: 0.45rem;
+	border: 1px solid rgba(148, 163, 184, 0.3);
+	border-radius: 0.5rem;
+	background: rgba(15, 23, 42, 0.5);
+	color: #fef3c7;
+	font-size: 1rem;
+	text-align: center;
+	font-weight: 600;
+	outline: none;
+}
+
+#minutes:focus { border-color: #fbbf24; }
+
+.unit { color: #94a3b8; font-size: 0.9rem; }
+
+.btn-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	justify-content: center;
+}
+
+.btn {
+	padding: 0.55rem 1rem;
+	border: 1px solid rgba(148, 163, 184, 0.3);
+	border-radius: 0.5rem;
+	background: rgba(15, 23, 42, 0.5);
+	color: #e2e8f0;
+	font-size: 0.85rem;
+	font-weight: 500;
+	cursor: pointer;
+	transition: all 0.2s;
+}
+
+.btn:hover:not(:disabled) {
+	background: rgba(251, 191, 36, 0.1);
+	border-color: #fbbf24;
+	color: #fbbf24;
+}
+
+.btn.primary {
+	background: linear-gradient(135deg, #f59e0b, #d97706);
+	border-color: transparent;
+	color: #fff;
+	font-weight: 600;
+}
+
+.btn.primary:hover:not(:disabled) {
+	transform: translateY(-1px);
+	box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+}
+
+.btn.flip:not(:disabled) {
+	background: rgba(139, 92, 246, 0.15);
+	border-color: #8b5cf6;
+	color: #c4b5fd;
+}
+
+.btn:disabled {
+	opacity: 0.3;
+	cursor: not-allowed;
+}
+</style>
+</head><body><div class="app">
+	<h1 class="title">모래시계</h1>
+	<div class="timer" id="timer">05:00</div>
+
+	<div class="canvas-wrap" id="canvasWrap">
+		<canvas id="canvas" width="220" height="320"></canvas>
+	</div>
+
+	<div class="controls">
+		<div class="input-row">
+			<button class="step" id="minusBtn">−</button>
+			<input type="number" id="minutes" min="1" max="60" value="5"/>
+			<span class="unit">분</span>
+			<button class="step" id="plusBtn">+</button>
+		</div>
+		<div class="btn-row">
+			<button class="btn primary" id="startBtn">시작</button>
+			<button class="btn" id="pauseBtn" disabled>일시정지</button>
+			<button class="btn" id="resetBtn">리셋</button>
+			<button class="btn flip" id="flipBtn" disabled>뒤집기 🔄</button>
+		</div>
+	</div>
+</div><script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const canvasWrap = document.getElementById('canvasWrap');
+const timerEl = document.getElementById('timer');
+const minutesEl = document.getElementById('minutes');
+const startBtn = document.getElementById('startBtn');
+const pauseBtn = document.getElementById('pauseBtn');
+const resetBtn = document.getElementById('resetBtn');
+const flipBtn = document.getElementById('flipBtn');
+const minusBtn = document.getElementById('minusBtn');
+const plusBtn = document.getElementById('plusBtn');
+
+const W = canvas.width;
+const H = canvas.height;
+const NECK_Y = H / 2;
+const NECK_W = 8;
+
+let totalMs = 5 * 60 * 1000;
+let remainingMs = totalMs;
+let lastTick = 0;
+let rafId = null;
+let isRunning = false;
+let isFlipped = false;
+
+// 모래 입자: {x, y, vx, vy, settled}
+let particles = [];
+const PARTICLE_COUNT = 180;
+const PARTICLE_SIZE = 2;
+
+// 모래시계 모양 (상단 기준)
+// 상단: 사다리꼴 (넘은 상단, 좁은 하단)
+// 하단: 사다리꼴 (좁은 상단, 넘은 하단)
+const TOP_Y = 30;
+const BOT_Y = H - 30;
+const WIDE = 90; // 반지름
+const NARROW = 4;
+
+function initParticles() {
+	particles = [];
+	for (let i = 0; i < PARTICLE_COUNT; i++) {
+		// 상단 영역 내 랜덤 배치
+		const t = Math.random();
+		const yRange = NECK_Y - 10 - TOP_Y;
+		const y = TOP_Y + t * yRange;
+		// 해당 y에서의 반지름 (상단 역삼각형)
+		const ratio = 1 - (y - TOP_Y) / (NECK_Y - TOP_Y);
+		const halfW = NARROW + (WIDE - NARROW) * ratio;
+		const x = W / 2 + (Math.random() - 0.5) * halfW * 1.8;
+		particles.push({ x, y, vx: 0, vy: 0, settled: false, inTop: true });
+	}
+}
+
+function drawHourglassShape() {
+	ctx.save();
+	const cx = W / 2;
+
+	// 프레임
+	ctx.fillStyle = '#78350f';
+	ctx.fillRect(cx - WIDE - 12, TOP_Y - 14, (WIDE + 12) * 2, 6);
+	ctx.fillRect(cx - WIDE - 12, BOT_Y + 8, (WIDE + 12) * 2, 6);
+
+	// 유리
+	ctx.beginPath();
+	ctx.moveTo(cx - WIDE, TOP_Y);
+	ctx.lineTo(cx + WIDE, TOP_Y);
+	ctx.lineTo(cx + NARROW, NECK_Y);
+	ctx.lineTo(cx + WIDE, BOT_Y);
+	ctx.lineTo(cx - WIDE, BOT_Y);
+	ctx.lineTo(cx - NARROW, NECK_Y);
+	ctx.closePath();
+	ctx.fillStyle = 'rgba(147, 197, 253, 0.08)';
+	ctx.fill();
+	ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+	ctx.lineWidth = 1.5;
+	ctx.stroke();
+
+	ctx.restore();
+}
+
+function isInsideHourglass(x, y) {
+	const cx = W / 2;
+	if (y < TOP_Y || y > BOT_Y) return false;
+	let halfW;
+	if (y <= NECK_Y) {
+		const t = (y - TOP_Y) / (NECK_Y - TOP_Y);
+		halfW = WIDE + (NARROW - WIDE) * t;
+	} else {
+		const t = (y - NECK_Y) / (BOT_Y - NECK_Y);
+		halfW = NARROW + (WIDE - NARROW) * t;
+	}
+	return Math.abs(x - cx) <= halfW;
+}
+
+function updateParticles(dt) {
+	const progress = 1 - remainingMs / totalMs;
+	const targetFallen = Math.floor(progress * PARTICLE_COUNT);
+	let fallenCount = particles.filter(p => !p.inTop).length;
+
+	// 위쪽 입자 중 가장 아래(목 근처)에 있는 것을 떨어뜨림
+	while (fallenCount < targetFallen) {
+		const topParticles = particles.filter(p => p.inTop && !p.settled);
+		if (topParticles.length === 0) break;
+		topParticles.sort((a, b) => b.y - a.y);
+		const p = topParticles[0];
+		p.inTop = false;
+		p.x = W / 2 + (Math.random() - 0.5) * 2;
+		p.y = NECK_Y;
+		p.vx = (Math.random() - 0.5) * 0.3;
+		p.vy = 1 + Math.random() * 0.5;
+		fallenCount++;
+	}
+
+	// 물리 업데이트
+	const settledBottom = particles.filter(p => !p.inTop && p.settled);
+
+	for (const p of particles) {
+		if (p.inTop) continue;
+		if (p.settled) continue;
+
+		p.vy += 0.15 * dt; // 중력
+		p.x += p.vx * dt;
+		p.y += p.vy * dt;
+
+		// 하단 가장자리 안으로 물리적 제한
+		if (!isInsideHourglass(p.x, p.y)) {
+			p.x -= p.vx * dt;
+			p.vx *= -0.3;
+		}
+
+		// 바닥 혹은 쌓인 모래와 충돌
+		const floorY = BOT_Y - 1;
+		let hit = false;
+		if (p.y >= floorY) {
+			p.y = floorY;
+			hit = true;
+		} else {
+			// 근처 쌓인 입자와 충돌
+			for (const o of settledBottom) {
+				const dx = p.x - o.x;
+				const dy = p.y - o.y;
+				const d2 = dx * dx + dy * dy;
+				if (d2 < (PARTICLE_SIZE * 2) * (PARTICLE_SIZE * 2) && dy >= -1) {
+					hit = true;
+					break;
+				}
+			}
+		}
+
+		if (hit) {
+			p.settled = true;
+			p.vx = 0;
+			p.vy = 0;
+			settledBottom.push(p);
+		}
+	}
+}
+
+function drawParticles() {
+	ctx.fillStyle = '#fbbf24';
+	for (const p of particles) {
+		ctx.fillRect(p.x - PARTICLE_SIZE / 2, p.y - PARTICLE_SIZE / 2, PARTICLE_SIZE, PARTICLE_SIZE);
+	}
+
+	// 위쪽 쌓인 모래를 상단 형상에 맞게 표현 (입자 외 추가 묘사)
+	// 이미 개별 입자로 충분히 표현됨
+}
+
+function render() {
+	ctx.clearRect(0, 0, W, H);
+	drawHourglassShape();
+	drawParticles();
+	timerEl.textContent = formatTime(remainingMs);
+}
+
+function formatTime(ms) {
+	const total = Math.max(0, Math.ceil(ms / 1000));
+	const m = Math.floor(total / 60);
+	const s = total % 60;
+	return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function loop(ts) {
+	const dt = lastTick ? Math.min(3, (ts - lastTick) / 16.67) : 1;
+	lastTick = ts;
+
+	if (isRunning) {
+		remainingMs -= (ts - (loop.prev || ts));
+		if (remainingMs <= 0) {
+			remainingMs = 0;
+			finish();
+		}
+	}
+	loop.prev = ts;
+
+	updateParticles(dt);
+	render();
+	rafId = requestAnimationFrame(loop);
+}
+
+function start() {
+	if (isRunning) return;
+	if (remainingMs <= 0) resetValues();
+	isRunning = true;
+	loop.prev = 0;
+	lastTick = 0;
+	startBtn.disabled = true;
+	pauseBtn.disabled = false;
+	minutesEl.disabled = true;
+	flipBtn.disabled = true;
+	canvasWrap.classList.remove('done');
+}
+
+function pause() {
+	if (!isRunning) return;
+	isRunning = false;
+	startBtn.disabled = false;
+	pauseBtn.disabled = true;
+}
+
+function resetValues() {
+	const mins = Math.max(1, Math.min(60, parseInt(minutesEl.value, 10) || 1));
+	totalMs = mins * 60 * 1000;
+	remainingMs = totalMs;
+	isFlipped = false;
+	canvasWrap.classList.remove('flipping', 'done');
+	initParticles();
+}
+
+function reset() {
+	isRunning = false;
+	resetValues();
+	startBtn.disabled = false;
+	pauseBtn.disabled = true;
+	minutesEl.disabled = false;
+	flipBtn.disabled = true;
+}
+
+function finish() {
+	isRunning = false;
+	startBtn.disabled = false;
+	pauseBtn.disabled = true;
+	minutesEl.disabled = false;
+	flipBtn.disabled = false;
+	canvasWrap.classList.add('done');
+	beep();
+}
+
+function flip() {
+	canvasWrap.classList.add('flipping');
+	setTimeout(() => {
+		canvasWrap.classList.remove('flipping');
+		reset();
+	}, 800);
+}
+
+function beep() {
+	try {
+		const AC = window.AudioContext || window.webkitAudioContext;
+		const c = new AC();
+		[0, 0.25, 0.5].forEach(t => {
+			const o = c.createOscillator();
+			const g = c.createGain();
+			o.type = 'sine';
+			o.frequency.value = 880;
+			g.gain.setValueAtTime(0.25, c.currentTime + t);
+			g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + t + 0.25);
+			o.connect(g).connect(c.destination);
+			o.start(c.currentTime + t);
+			o.stop(c.currentTime + t + 0.25);
+		});
+	} catch (e) {}
+}
+
+minusBtn.addEventListener('click', () => {
+	minutesEl.value = Math.max(1, parseInt(minutesEl.value, 10) - 1);
+	if (!isRunning) reset();
+});
+plusBtn.addEventListener('click', () => {
+	minutesEl.value = Math.min(60, parseInt(minutesEl.value, 10) + 1);
+	if (!isRunning) reset();
+});
+minutesEl.addEventListener('change', () => {
+	if (!isRunning) reset();
+});
+startBtn.addEventListener('click', start);
+pauseBtn.addEventListener('click', pause);
+resetBtn.addEventListener('click', reset);
+flipBtn.addEventListener('click', flip);
+
+resetValues();
+rafId = requestAnimationFrame(loop);
+</script>
+</body></html>
